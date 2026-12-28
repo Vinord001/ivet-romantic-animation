@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17142e">
+<title>A Little Something for Ivet</title>
+<style>
+:root{color-scheme:dark;--pink:#ff9fc9;--cream:#fff1dc}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;overflow-x:hidden;font-family:Georgia,serif;color:var(--cream);background:radial-gradient(circle at 50% 15%,#40315d 0,#211b3e 38%,#101426 100%);display:grid;place-items:center;padding:28px}
+.scene{width:min(760px,100%);text-align:center;position:relative;padding:48px 22px 38px;border:1px solid #ffffff24;border-radius:28px;background:#17142e99;box-shadow:0 25px 90px #05071388;overflow:hidden}
+h1{font-size:clamp(2.2rem,7vw,4.4rem);font-weight:normal;margin:8px 0;color:#ffd8e9;text-shadow:0 0 24px #ff9fc977}
+.subtitle{font-size:1.08rem;opacity:.85;margin:0 0 26px}
+.moon{position:absolute;right:9%;top:28px;width:72px;height:72px;border-radius:50%;background:#fff0c8;box-shadow:0 0 42px #ffe8b888}
+.stars{position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#ffd9eb 1px,transparent 1.5px);background-size:73px 73px,109px 109px;background-position:0 0,30px 40px;opacity:.45;animation:twinkle 4s ease-in-out infinite alternate}
+@keyframes twinkle{to{opacity:.8}}
+.characters{font-family:system-ui,sans-serif;font-size:clamp(3.3rem,12vw,6rem);margin:18px 0 22px;filter:drop-shadow(0 8px 14px #0005)}
+button{font:inherit;border:0;border-radius:999px;padding:14px 23px;margin:7px;background:linear-gradient(135deg,#ffb4d3,#f58bb7);color:#351b36;font-weight:bold;cursor:pointer;box-shadow:0 7px 20px #f58bb744}
+button.secondary{background:#ffffff18;color:var(--cream);border:1px solid #ffffff38}
+button:focus-visible{outline:3px solid white;outline-offset:3px}
+.note{max-width:520px;margin:24px auto 0;line-height:1.8;font-size:1.13rem}
+#letter{display:none;margin:26px auto 0;max-width:520px;padding:24px;border-radius:18px;background:#fff3e9;color:#493044;line-height:1.8;box-shadow:0 12px 35px #0004}
+#letter.show{display:block;animation:rise .5s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+footer{font:12px system-ui,sans-serif;opacity:.55;margin-top:30px}
+.petal{position:fixed;top:-20px;color:#ffb8d4;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="scene">
+<div class="stars" aria-hidden="true"></div><div class="moon" aria-hidden="true"></div>
+<p class="subtitle">A tiny corner of the universe, made to brighten your day</p>
+<h1>For Ivet ✨</h1>
+<div class="characters" aria-hidden="true">🐰 🌷 🧸</div>
+<p class="note">Some moments deserve a little sparkle. This one is simply a reminder that you are appreciated.</p>
+<button id="open">Open your little letter 💌</button>
+<button class="secondary" id="music" aria-pressed="false">Play a gentle melody ♪</button>
+<section id="letter" aria-live="polite">
+<p>Dear Ivet,</p>
+<p>May your days be sprinkled with laughter,<br>
+your dreams find room to bloom,<br>
+and little joys follow you<br>
+like stars that brighten the evening sky.</p>
+<p>Keep being wonderfully you. 🌸</p>
+<p>— Vincent</p>
+</section>
+<footer>Made with care • A little digital surprise</footer>
+</main>
+<script>
+const letter=document.getElementById('letter');
+document.getElementById('open').addEventListener('click',()=>letter.classList.toggle('show'));
+let audio=null,playing=false,notes=[523.25,659.25,783.99,659.25,587.33,698.46,880,698.46],timer=null,index=0;
+function playNote(){
+ if(!audio)return;
+ const osc=audio.createOscillator(),gain=audio.createGain();
+ osc.type='sine';osc.frequency.value=notes[index++%notes.length];
+ gain.gain.setValueAtTime(.0001,audio.currentTime);
+ gain.gain.exponentialRampToValueAtTime(.08,audio.currentTime+.04);
+ gain.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.55);
+ osc.connect(gain);gain.connect(audio.destination);osc.start();osc.stop(audio.currentTime+.58);
+}
+document.getElementById('music').addEventListener('click',async function(){
+ if(!playing){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx){this.textContent='Audio unavailable';return}
+ audio=audio||new Ctx();await audio.resume();playing=true;this.textContent='Pause melody Ⅱ';this.setAttribute('aria-pressed','true');playNote();timer=setInterval(playNote,650)}
+ else{clearInterval(timer);playing=false;this.textContent='Play a gentle melody ♪';this.setAttribute('aria-pressed','false')}
+});
+function petal(){const p=document.createElement('span');p.className='petal';p.textContent=['✿','♡','❀'][Math.floor(Math.random()*3)];p.style.left=Math.random()*100+'vw';p.style.fontSize=(12+Math.random()*18)+'px';p.style.animationDuration=(7+Math.random()*7)+'s';document.body.appendChild(p);setTimeout(()=>p.remove(),15000)}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(petal,900);
+</script>
+</body>
+</html>
